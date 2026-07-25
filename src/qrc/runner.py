@@ -78,7 +78,7 @@ def run_experiment(config: RunConfig, *, verbose: bool = False) -> Path:
         )
 
         quantum_engine = None
-        if "qiskit" in config.model:
+        if "qrc" in config.model:
             quantum_engine = create_quantum_engine(
                 config.quantum, seed=config.seed, logger=logger
             )

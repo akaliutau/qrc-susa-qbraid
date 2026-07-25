@@ -96,8 +96,8 @@ class _QuantumModelBase(ExperimentModel):
 
 
 @register_model("sc_osqrc")
-class CFOSQRCQiskitModel(_QuantumModelBase):
-    feature_key = "cf"
+class SCOSQRCModel(_QuantumModelBase):
+    feature_key = "sc"
 
     def run(self, context: ModelContext, params: dict[str, Any]) -> ModelOutput:
         dataset, fold = context.dataset, context.fold
@@ -196,7 +196,7 @@ class CFOSQRCQiskitModel(_QuantumModelBase):
 
 
 @register_model("phase_osqrc_moe")
-class PhaseOSQRCMoEQiskitModel(_QuantumModelBase):
+class PhaseOSQRCMoEModel(_QuantumModelBase):
     feature_key = "phase"
 
     def run(self, context: ModelContext, params: dict[str, Any]) -> ModelOutput:
