@@ -98,7 +98,7 @@ COMMON_ARGS=(
   --base-config configs/sample-q4.json
   --symbols "$SYMBOLS"
   --folds 1,2,3
-  --workers 4
+  --workers "${WORKERS:-$(nproc)}"
   --set quantum.engine=qiskit_density_matrix
   --set quantum.cache_dir=.qrc_cache/qiskit
 )
@@ -109,13 +109,13 @@ run_stage "Classical baselines" \
   --output-root runs/baselines \
   --models ar_ridge,harq,garch,esn
 
-run_stage "Classical LSE and MoE models" \
+run_stage "Quantum Inspired SC and MoE models" \
   "$PYTHON_BIN" "$MATRIX_SCRIPT" \
   "${COMMON_ARGS[@]}" \
   --output-root runs/test-q4 \
   --models sc_rc,phase_rc_moe
 
-run_stage "Qiskit LSE and MoE models" \
+run_stage "Qiskit SC and MoE models" \
   "$PYTHON_BIN" "$MATRIX_SCRIPT" \
   "${COMMON_ARGS[@]}" \
   --output-root runs/quantum-q4 \
