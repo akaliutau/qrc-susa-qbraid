@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run a symbol × model × fold experiment matrix through ``qrc-run``.
 
-Paths, symbols, models, folds, concurrency, and config overrides are supplied
-on the command line. The runner command and run-ID convention are intentionally
-fixed to keep the launcher small and predictable.
+The launcher keeps normal output compact: successful child-process stdout is
+discarded, while failures include a bounded tail of stderr. An overall progress
+bar reports completion, status counts, elapsed time, and estimated time
+remaining.
 """
 
 from __future__ import annotations
@@ -14,11 +15,14 @@ import json
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
-from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from threading import Lock
+from typing import Any, Iterable, Sequence, TextIO
 
 REQUIRED_DATASET_FILES = (
     "manifest.json",
@@ -27,6 +31,8 @@ REQUIRED_DATASET_FILES = (
 )
 RUNNER_COMMAND = ("qrc-run",)
 RUN_ID_TEMPLATE = "{symbol_lower}-{model}-fold{fold}"
+ERROR_LOG_MAX_BYTES = 64 * 1024
+DEFAULT_PROGRESS_WIDTH = 24
 
 
 @dataclass(frozen=True)
@@ -53,6 +59,189 @@ class Group:
     @property
     def name(self) -> str:
         return f"{self.symbol}-fold{self.fold}"
+
+
+@dataclass(frozen=True)
+class RunFailure:
+    group_name: str
+    run_id: str
+    command: tuple[str, ...] | None
+    message: str
+    output_tail: str = ""
+    output_label: str = "captured output"
+    output_truncated: bool = False
+
+
+class RunCommandError(RuntimeError):
+    def __init__(
+        self,
+        *,
+        returncode: int,
+        command: Sequence[str],
+        output_tail: str,
+        output_label: str,
+        output_truncated: bool,
+    ) -> None:
+        super().__init__(f"qrc-run exited with status {returncode}")
+        self.returncode = returncode
+        self.command = tuple(command)
+        self.output_tail = output_tail
+        self.output_label = output_label
+        self.output_truncated = output_truncated
+
+
+@dataclass(frozen=True)
+class GroupResult:
+    failures: tuple[RunFailure, ...]
+
+
+class ProgressBar:
+    """Thread-safe, single-line progress reporting for the whole matrix."""
+
+    def __init__(self, total: int, *, stream: TextIO = sys.stderr) -> None:
+        if total < 1:
+            raise ValueError("Progress total must be positive")
+        self.total = total
+        self.stream = stream
+        self.is_tty = bool(getattr(stream, "isatty", lambda: False)())
+        self.started_at = time.monotonic()
+        self.processed = 0
+        self.completed = 0
+        self.skipped = 0
+        self.dry_run = 0
+        self.failed = 0
+        self._lock = Lock()
+        self._closed = False
+
+    def start(self, *, workers: int) -> None:
+        with self._lock:
+            if self.is_tty:
+                self._render_locked()
+            else:
+                print(
+                    f"Running {self.total} experiments with {workers} worker(s); "
+                    "child output is shown only for failures.",
+                    file=self.stream,
+                    flush=True,
+                )
+
+    def advance(self, status: str) -> None:
+        with self._lock:
+            self.processed += 1
+            if status == "completed":
+                self.completed += 1
+            elif status == "skipped":
+                self.skipped += 1
+            elif status == "dry-run":
+                self.dry_run += 1
+            elif status == "failed":
+                self.failed += 1
+            else:
+                raise ValueError(f"Unknown progress status: {status!r}")
+
+            if self.is_tty:
+                self._render_locked()
+
+    def write_notice(self, message: str) -> None:
+        with self._lock:
+            if self.is_tty:
+                self._clear_line_locked()
+            print(message, file=self.stream, flush=True)
+            if self.is_tty and not self._closed:
+                self._render_locked()
+
+    def write_failure(self, failure: RunFailure) -> None:
+        with self._lock:
+            if self.is_tty:
+                self._clear_line_locked()
+
+            print(
+                f"\nERROR [{failure.run_id}] {failure.message}",
+                file=self.stream,
+            )
+            if failure.command:
+                print(
+                    "Command: " + shlex.join(failure.command),
+                    file=self.stream,
+                )
+            if failure.output_tail:
+                truncation_note = (
+                    f" (last {ERROR_LOG_MAX_BYTES // 1024} KiB)"
+                    if failure.output_truncated
+                    else ""
+                )
+                print(
+                    f"{failure.output_label.capitalize()}{truncation_note}:",
+                    file=self.stream,
+                )
+                print(failure.output_tail.rstrip(), file=self.stream)
+            print(file=self.stream, flush=True)
+
+            if self.is_tty and not self._closed:
+                self._render_locked()
+
+    def close(self) -> None:
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            if self.is_tty:
+                self._render_locked()
+                print(file=self.stream, flush=True)
+
+    def summary(self) -> str:
+        with self._lock:
+            elapsed = _format_duration(time.monotonic() - self.started_at)
+            parts = [
+                f"completed={self.completed}",
+                f"skipped={self.skipped}",
+            ]
+            if self.dry_run:
+                parts.append(f"dry_run={self.dry_run}")
+            parts.append(f"failed={self.failed}")
+            counts = ", ".join(parts)
+            return (
+                f"Processed {self.processed}/{self.total} runs in {elapsed} "
+                f"({counts})"
+            )
+
+    def _render_locked(self) -> None:
+        elapsed_seconds = max(0.0, time.monotonic() - self.started_at)
+        ratio = min(1.0, self.processed / self.total)
+        filled = int(DEFAULT_PROGRESS_WIDTH * ratio)
+        bar = "#" * filled + "-" * (DEFAULT_PROGRESS_WIDTH - filled)
+        percentage = 100.0 * ratio
+
+        if self.processed == 0:
+            eta = "--:--"
+        else:
+            eta_seconds = (
+                elapsed_seconds * (self.total - self.processed) / self.processed
+            )
+            eta = _format_duration(eta_seconds)
+
+        line = (
+            f"[{bar}] {self.processed:>{len(str(self.total))}}/{self.total} "
+            f"{percentage:5.1f}% | ok={self.completed} skip={self.skipped} "
+            f"fail={self.failed} | elapsed={_format_duration(elapsed_seconds)} ETA={eta}"
+        )
+        terminal_width = shutil.get_terminal_size(fallback=(120, 24)).columns
+        line = line[: max(1, terminal_width - 1)]
+        self.stream.write("\r\033[2K" + line)
+        self.stream.flush()
+
+    def _clear_line_locked(self) -> None:
+        self.stream.write("\r\033[2K")
+        self.stream.flush()
+
+
+def _format_duration(seconds: float) -> str:
+    total_seconds = max(0, int(round(seconds)))
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours:
+        return f"{hours:d}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -95,7 +284,14 @@ def _parser() -> argparse.ArgumentParser:
         help="Delete an existing non-completed run directory before rerunning it.",
     )
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help=(
+            "Pass --verbose to qrc-run. Child output remains captured unless a run "
+            "fails; dry-run commands are printed when this flag is set."
+        ),
+    )
     return parser
 
 
@@ -221,9 +417,7 @@ def discover_datasets(root: Path, symbols: Sequence[str]) -> dict[str, Path]:
 
     missing = [symbol for symbol in symbols if symbol not in found]
     if missing:
-        raise FileNotFoundError(
-            "No valid dataset found for: " + ", ".join(missing)
-        )
+        raise FileNotFoundError("No valid dataset found for: " + ", ".join(missing))
     return found
 
 
@@ -322,11 +516,77 @@ def build_command(
     command = [
         *RUNNER_COMMAND,
         "run",
-        "--config", str(config_path), "--model", model, "--fold", str(fold), "--run-id", run_id, "--output-root", str(output_root),
+        "--config",
+        str(config_path),
+        "--model",
+        model,
+        "--fold",
+        str(fold),
+        "--run-id",
+        run_id,
+        "--output-root",
+        str(output_root),
     ]
     if verbose:
         command.append("--verbose")
     return command
+
+
+def _run_quietly(command: Sequence[str]) -> None:
+    process = subprocess.Popen(
+        command,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+    if process.stderr is None:
+        process.kill()
+        raise RuntimeError("Failed to capture qrc-run stderr")
+
+    stderr_tail = bytearray()
+    stderr_truncated = False
+    while chunk := process.stderr.read(8192):
+        stderr_tail.extend(chunk)
+        if len(stderr_tail) > ERROR_LOG_MAX_BYTES:
+            del stderr_tail[:-ERROR_LOG_MAX_BYTES]
+            stderr_truncated = True
+
+    returncode = process.wait()
+    if returncode != 0:
+        output_tail = stderr_tail.decode("utf-8", errors="replace")
+        if not output_tail.strip():
+            output_tail = "The command produced no stderr output."
+        raise RunCommandError(
+            returncode=returncode,
+            command=command,
+            output_tail=output_tail,
+            output_label="captured stderr",
+            output_truncated=stderr_truncated,
+        )
+
+
+def _failure_from_exception(
+    *,
+    group: Group,
+    run_id: str,
+    command: Sequence[str] | None,
+    exc: Exception,
+) -> RunFailure:
+    output_tail = str(getattr(exc, "output_tail", ""))
+    output_label = str(getattr(exc, "output_label", "captured output"))
+    output_truncated = bool(getattr(exc, "output_truncated", False))
+    if isinstance(exc, RunCommandError):
+        message = str(exc)
+    else:
+        message = f"{type(exc).__name__}: {exc}"
+    return RunFailure(
+        group_name=group.name,
+        run_id=run_id,
+        command=tuple(command) if command is not None else None,
+        message=message,
+        output_tail=output_tail,
+        output_label=output_label,
+        output_truncated=output_truncated,
+    )
 
 
 def execute_group(
@@ -335,65 +595,69 @@ def execute_group(
     args: Arguments,
     base_config: dict[str, Any],
     temp_dir: Path,
-) -> list[str]:
-    successful: list[str] = []
+    progress: ProgressBar,
+) -> GroupResult:
+    failures: list[RunFailure] = []
 
-    # Models are deliberately sequential inside a symbol/fold group so models
-    # with identical quantum settings can reuse the same feature cache safely.
+    # Models remain sequential inside each symbol/fold group so models with
+    # identical quantum settings can safely reuse the same feature cache.
     for model in args.models:
-        run_id = make_run_id(
-            symbol=group.symbol,
-            model=model,
-            fold=group.fold,
-        )
-        run_dir = args.output_root / run_id
-        action = prepare_run_directory(
-            run_dir,
-            remove_incomplete=args.remove_incomplete,
-            dry_run=args.dry_run,
-        )
-        if action == "skip":
-            print(f"SKIP {run_id}", flush=True)
-            successful.append(run_id)
-            continue
+        run_id = make_run_id(symbol=group.symbol, model=model, fold=group.fold)
+        command: list[str] | None = None
 
-        config_path = temp_dir / f"{run_id}.json"
-        write_run_config(
-            config_path,
-            base_config=base_config,
-            dataset_dir=group.dataset_dir,
-            output_root=args.output_root,
-        )
-        command = build_command(
-            config_path=config_path,
-            model=model,
-            fold=group.fold,
-            run_id=run_id,
-            output_root=args.output_root,
-            verbose=args.verbose,
-        )
-
-        if args.dry_run:
-            print(
-                f"DRY-RUN {run_id}: " + shlex.join(command),
-                flush=True,
+        try:
+            run_dir = args.output_root / run_id
+            action = prepare_run_directory(
+                run_dir,
+                remove_incomplete=args.remove_incomplete,
+                dry_run=args.dry_run,
             )
-            successful.append(run_id)
-            continue
+            if action == "skip":
+                progress.advance("skipped")
+                continue
 
-        print(f"RUN {run_id}", flush=True)
-        subprocess.run(command, check=True)
-        successful.append(run_id)
+            config_path = temp_dir / f"{run_id}.json"
+            write_run_config(
+                config_path,
+                base_config=base_config,
+                dataset_dir=group.dataset_dir,
+                output_root=args.output_root,
+            )
+            command = build_command(
+                config_path=config_path,
+                model=model,
+                fold=group.fold,
+                run_id=run_id,
+                output_root=args.output_root,
+                verbose=args.verbose,
+            )
 
-    return successful
+            if args.dry_run:
+                if args.verbose:
+                    progress.write_notice(f"DRY-RUN [{run_id}] {shlex.join(command)}")
+                progress.advance("dry-run")
+                continue
 
+            _run_quietly(command)
+            progress.advance("completed")
+        except Exception as exc:
+            failure = _failure_from_exception(
+                group=group,
+                run_id=run_id,
+                command=command,
+                exc=exc,
+            )
+            failures.append(failure)
+            progress.advance("failed")
+            progress.write_failure(failure)
 
-def _cancel_pending(futures: Iterable[Future[list[str]]]) -> None:
-    for future in futures:
-        future.cancel()
+    return GroupResult(failures=tuple(failures))
 
 
 def run_matrix(args: Arguments) -> None:
+    if shutil.which(RUNNER_COMMAND[0]) is None and not args.dry_run:
+        raise FileNotFoundError(f"Required command not found: {RUNNER_COMMAND[0]}")
+
     base_config = apply_overrides(_read_json(args.base_config), args.overrides)
     datasets = discover_datasets(args.data_root, args.symbols)
     args.output_root.mkdir(parents=True, exist_ok=True)
@@ -403,13 +667,8 @@ def run_matrix(args: Arguments) -> None:
         for symbol in args.symbols
         for fold in args.folds
     ]
-
     run_ids = [
-        make_run_id(
-            symbol=group.symbol,
-            model=model,
-            fold=group.fold,
-        )
+        make_run_id(symbol=group.symbol, model=model, fold=group.fold)
         for group in groups
         for model in args.models
     ]
@@ -418,35 +677,40 @@ def run_matrix(args: Arguments) -> None:
             "The fixed run-ID convention produces duplicate IDs for the requested matrix"
         )
 
-    failures: list[tuple[str, Exception]] = []
-    with tempfile.TemporaryDirectory(prefix="qrc-matrix-") as temporary:
-        temp_dir = Path(temporary)
-        with ThreadPoolExecutor(max_workers=args.workers) as executor:
-            futures = {
-                executor.submit(
-                    execute_group,
-                    group,
-                    args=args,
-                    base_config=base_config,
-                    temp_dir=temp_dir,
-                ): group
-                for group in groups
-            }
-            for future in as_completed(futures):
-                group = futures[future]
-                try:
-                    runs = future.result()
-                    print(f"DONE {group.name} runs={len(runs)}", flush=True)
-                except Exception as exc:
-                    failures.append((group.name, exc))
-                    print(f"FAILED {group.name}: {exc}", flush=True)
+    progress = ProgressBar(len(run_ids))
+    progress.start(workers=args.workers)
+    failures: list[RunFailure] = []
 
-            if failures:
-                _cancel_pending(futures)
+    try:
+        with tempfile.TemporaryDirectory(prefix="qrc-matrix-") as temporary:
+            temp_dir = Path(temporary)
+            with ThreadPoolExecutor(max_workers=args.workers) as executor:
+                futures = [
+                    executor.submit(
+                        execute_group,
+                        group,
+                        args=args,
+                        base_config=base_config,
+                        temp_dir=temp_dir,
+                        progress=progress,
+                    )
+                    for group in groups
+                ]
+                for future in as_completed(futures):
+                    result = future.result()
+                    failures.extend(result.failures)
+    finally:
+        progress.close()
 
+    summary = progress.summary()
     if failures:
-        details = "; ".join(f"{name}: {exc}" for name, exc in failures)
-        raise SystemExit(f"Failed groups ({len(failures)}): {details}")
+        failed_runs = ", ".join(failure.run_id for failure in failures)
+        raise SystemExit(
+            f"{summary}. Matrix failed for {len(failures)} run(s): {failed_runs}"
+        )
+
+    mode = "Dry run complete" if args.dry_run else "Matrix complete"
+    print(f"{mode}. {summary}.", flush=True)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -458,5 +722,3 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
-
-
