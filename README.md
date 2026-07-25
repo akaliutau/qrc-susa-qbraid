@@ -11,8 +11,9 @@
 </p>
 
 <p align="center">
-  <b>QRC SUSA:</b>novel quantum-inspired models for financial volatility forecasts over strong classical baselines.
+  <b>QRC SUSA:</b> novel quantum-inspired models for financial volatility forecasts over strong classical baselines.
 </p>
+
 ---
 
 [<img src="https://qbraid-static.s3.amazonaws.com/logos/Launch_on_qBraid_white.png" width="180" alt="Launch on qBraid">](https://account.qbraid.com/?gitHubUrl=https://github.com/akaliutau/qrc-susa-qbraid&api=v2)
