@@ -1,0 +1,136 @@
+{
+  "content_hash_sha256": "941188066c879afea96b33041f4394a378a939f0d79333c7a8d6e0d194202de6",
+  "dataset_id": "equity-xly-yahoo-2006-01-01-2026-07-01-l12-h5",
+  "environment": {
+    "numpy": "2.5.1",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "python": "3.12.13"
+  },
+  "files": {
+    "features_daily.csv": {
+      "path": "features_daily.csv",
+      "sha256": "e7623377f008c3aa1ee7c9b2c25ca4b5be3de8fefca62d559e126154d31396c2"
+    },
+    "raw_ohlcv.csv": {
+      "path": "raw_ohlcv.csv",
+      "sha256": "b01383d30a3b351d0d11497588eaade9c9ab19fd9c93817f1122c1c71efd83d0"
+    },
+    "supervised_windows.npz": {
+      "path": "supervised_windows.npz",
+      "sha256": "a21ffdbce1d50cfdd54b58803fb9539eb199daad07001570c54c372d43950e8b"
+    }
+  },
+  "generated_at_utc": "2026-07-22T15:37:31Z",
+  "reproducibility": {
+    "command_template": "python dataset-cli.py --out-dir data --source yahoo --symbols XLY --start 2006-01-01 --end 2026-07-01 --sequence-length 12 --horizon 5 --rv-window 3 --regime-quantile 0.7",
+    "leakage_policy": "Input smoothing is causal; targets use only observations after each input window; splits are chronological; standardization is fitted on train windows only; outer-fold stress labels are recomputed by the runner from each fold's training block."
+  },
+  "schema_version": "finance-dataset-schema-v2",
+  "schemas": {
+    "features_daily.csv": {
+      "columns_added_to_raw": {
+        "abs_log_return": "Absolute daily log return.",
+        "drawdown_63": "Current close divided by trailing 63-observation peak minus one.",
+        "garman_klass_var_1d": "Daily Garman-Klass OHLC variance estimator clipped at zero.",
+        "log_return": "log(return_price_t / return_price_{t-1}); first row is 0.",
+        "parkinson_var_1d": "Daily Parkinson high-low variance estimator.",
+        "realized_var_1d": "max(squared_log_return, 1e-12).",
+        "realized_vol_1d": "sqrt(realized_var_1d).",
+        "return_price": "Price used for returns: adjusted_close when complete, otherwise close.",
+        "return_price_column": "Selected source column used consistently for the dataset.",
+        "rolling_abs_return_5": "Trailing 5-observation mean absolute return.",
+        "rolling_return_5": "Trailing 5-observation mean log return.",
+        "rolling_rv": "Trailing mean of squared log return using the configured rv_window.",
+        "rolling_rv_21": "Trailing 21-observation realized variance proxy.",
+        "rolling_rv_5": "Trailing 5-observation realized variance proxy.",
+        "squared_log_return": "Daily squared log return."
+      }
+    },
+    "raw_ohlcv.csv": {
+      "columns": {
+        "adjusted_close": "Adjusted close when available; blank for sources that do not provide it.",
+        "close": "Daily unadjusted close from the source.",
+        "date": "ISO-8601 trading date in UTC/exchange-close convention as provided by source.",
+        "high": "Daily high price.",
+        "low": "Daily low price.",
+        "open": "Daily open price; source-adjusted only if source itself serves adjusted OHLC.",
+        "source": "Data provider used to create this row.",
+        "source_symbol": "Provider-specific symbol actually queried.",
+        "symbol": "Canonical requested ticker/symbol.",
+        "volume": "Daily volume when available."
+      },
+      "primary_key": [
+        "symbol",
+        "date"
+      ]
+    },
+    "supervised_windows.npz": {
+      "arrays": {
+        "X": "Train-standardized, clipped input windows of log realized variance, shape=(n_windows, sequence_length).",
+        "X_raw": "Unstandardized input windows of log realized variance.",
+        "standardizer_mean": "Mean fitted on train X_raw only.",
+        "standardizer_std": "Std fitted on train X_raw only.",
+        "target_dates": "Date at the end of each forecast horizon.",
+        "test_idx": "Chronological test-window indices.",
+        "threshold_log_rv": "Train-only stress threshold used to create y_cls.",
+        "train_idx": "Chronological train-window indices.",
+        "val_idx": "Chronological validation-window indices.",
+        "y_cls": "Stress-regime label: y_log >= train-only regime_quantile threshold.",
+        "y_log": "Log of the mean future realized variance over the forecast horizon.",
+        "y_var": "Mean future realized variance over the forecast horizon."
+      }
+    }
+  },
+  "source": {
+    "date_first": "2006-01-03",
+    "date_last": "2026-06-30",
+    "end": "2026-07-01",
+    "n_raw_rows": 5154,
+    "name": "yahoo",
+    "return_price_column": "adjusted_close",
+    "start": "2006-01-01",
+    "symbol": "XLY"
+  },
+  "spec": {
+    "csv_path": "",
+    "dataset_id": "equity-xly-yahoo-2006-01-01-2026-07-01-l12-h5",
+    "date_column": "Date",
+    "end": "2026-07-01",
+    "horizon": 5,
+    "notes": "Default equity volatility benchmark preset.",
+    "price_column": "Close",
+    "regime_quantile": 0.7,
+    "return_column": "",
+    "rv_column": "",
+    "rv_window": 3,
+    "seed": 42,
+    "sequence_length": 12,
+    "source": "yahoo",
+    "start": "2006-01-01",
+    "symbol": "XLY",
+    "test_size": 0.25,
+    "val_size": 0.2
+  },
+  "spec_hash_sha256": "ca150dd922685abf89b984e8fb033478fe9683eab48f84d72f4edab20c1789b4",
+  "supervised": {
+    "class_balance": {
+      "test": 0.5085669781931464,
+      "train": 0.30003243593902046,
+      "val": 0.3320363164721141
+    },
+    "n_windows": 5138,
+    "split_sizes": {
+      "test": 1284,
+      "train": 3083,
+      "val": 771
+    },
+    "target_date_first": "2006-01-26",
+    "target_date_last": "2026-06-30",
+    "threshold_log_rv": -8.83343500725658,
+    "x_shape": [
+      5138,
+      12
+    ]
+  },
+  "version": "v1-941188066c87"
+}

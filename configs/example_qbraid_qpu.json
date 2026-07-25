@@ -1,0 +1,56 @@
+{
+  "dataset_dir": "data/phase3/equity-nvda-yahoo-2006-01-01-2026-07-01-l12-h5",
+  "output_root": "runs",
+  "model": "sc_osqrc",
+  "fold": 1,
+  "run_id": null,
+  "seed": 42,
+  "split": {
+    "n_folds": 3,
+    "train_fraction": null,
+    "validation_fraction": null,
+    "purge_gap": null
+  },
+  "runtime": {
+    "oof_splits": 3,
+    "bootstrap_samples": 80,
+    "max_opt_iter": 80,
+    "verify_hashes": true
+  },
+  "quantum": {
+    "engine": "qbraid_runtime",
+    "device_id": "REPLACE_WITH_ONLINE_QPU_QRN",
+    "shots": 1000,
+    "program_format": "qiskit",
+    "batch_size": 10,
+    "cache_enabled": true,
+    "cache_dir": ".qrc_cache/qbraid",
+    "channel_mapping": "unitary_only",
+    "allow_reset": false,
+    "fit_execution": "local_density",
+    "local_fit_shots": 0,
+    "measurement_steps": "last",
+    "runtime_options": {},
+    "run_kwargs": {}
+  },
+  "model_params": {
+    "anchor_alphas": [1.0],
+    "dynamics_grid": [
+      {
+        "q": 3,
+        "layers": 1,
+        "input_scale": 0.55,
+        "phase_scale": 0.25,
+        "interaction_angle": 0.24,
+        "field_scale": 0.12,
+        "transfer_right": 0.1,
+        "transfer_left": 0.02,
+        "damping": 0.01
+      }
+    ],
+    "readout_grid": [
+      {"rank": 4, "l2": 0.1, "cap": 1.0}
+    ],
+    "control": "unitary"
+  }
+}

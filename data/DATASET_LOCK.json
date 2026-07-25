@@ -1,0 +1,706 @@
+{
+  "datasets": {
+    "equity-aapl-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "81fccae7ff2ef0788a513e4abfcf20f5b698ada84055fb5628dde3329cc66bbc",
+      "manifest_path": "equity-aapl-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "AAPL"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.20171339563862928,
+          "train": 0.30003243593902046,
+          "val": 0.36835278858625164
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -7.839677449230791,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-81fccae7ff2e"
+    },
+    "equity-bvsp-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "68692df893addd354df9e8ce18798e62a63d3dfbbcda9369c4b457a8f5d6122f",
+      "manifest_path": "equity-bvsp-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-02",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5073,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "^BVSP"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.06566455696202532,
+          "train": 0.2999340804218853,
+          "val": 0.22266139657444006
+        },
+        "n_windows": 5057,
+        "split_sizes": {
+          "test": 1264,
+          "train": 3034,
+          "val": 759
+        },
+        "target_date_first": "2006-01-24",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.16951334829604,
+        "x_shape": [
+          5057,
+          12
+        ]
+      },
+      "version": "v1-68692df893ad"
+    },
+    "equity-ftse-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "ebd9355ac60469658e1c0875db2a92762340a39aa9af2d04874c05fced744afb",
+      "manifest_path": "equity-ftse-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5175,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "^FTSE"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.11007751937984496,
+          "train": 0.30016155088852986,
+          "val": 0.28811369509043927
+        },
+        "n_windows": 5159,
+        "split_sizes": {
+          "test": 1290,
+          "train": 3095,
+          "val": 774
+        },
+        "target_date_first": "2006-01-25",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -9.03013051407413,
+        "x_shape": [
+          5159,
+          12
+        ]
+      },
+      "version": "v1-ebd9355ac604"
+    },
+    "equity-hsi-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "5d00c38657211819bc34e0350254a6bc3ed776cb534c7422a829788ac6356d53",
+      "manifest_path": "equity-hsi-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5044,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "^HSI"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.441527446300716,
+          "train": 0.29996685449121646,
+          "val": 0.22679045092838196
+        },
+        "n_windows": 5028,
+        "split_sizes": {
+          "test": 1257,
+          "train": 3017,
+          "val": 754
+        },
+        "target_date_first": "2006-01-25",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.60325555626227,
+        "x_shape": [
+          5028,
+          12
+        ]
+      },
+      "version": "v1-5d00c3865721"
+    },
+    "equity-iwm-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "0d8067f1e9942e4489cc3d3429b6e4411f4fd1d7dc754afaadfbe8dacd9961e7",
+      "manifest_path": "equity-iwm-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "IWM"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.37149532710280375,
+          "train": 0.30003243593902046,
+          "val": 0.3540856031128405
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.547532684551019,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-0d8067f1e994"
+    },
+    "equity-jpm-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "89e3d4ebd39fa86a0137577e8f352747250127c1c147acb8d7d0207ab20c3e2a",
+      "manifest_path": "equity-jpm-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "JPM"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.17757009345794392,
+          "train": 0.30003243593902046,
+          "val": 0.22697795071335927
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -7.969338360134715,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-89e3d4ebd39f"
+    },
+    "equity-msft-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "fee4ddef065843f3acf06aa1701525ad0dca59812595e59e3693ac7adb92b4e9",
+      "manifest_path": "equity-msft-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "MSFT"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.38161993769470404,
+          "train": 0.30003243593902046,
+          "val": 0.41374837872892345
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.339981775802565,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-fee4ddef0658"
+    },
+    "equity-n225-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "62cbd5d6c2d432541034558db1bcd31aa753ce369439e08bb64baa7d718b9922",
+      "manifest_path": "equity-n225-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-04",
+        "date_last": "2026-07-01",
+        "end": "2026-07-01",
+        "n_raw_rows": 5013,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "^N225"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.2522017614091273,
+          "train": 0.3002001334222815,
+          "val": 0.18933333333333333
+        },
+        "n_windows": 4997,
+        "split_sizes": {
+          "test": 1249,
+          "train": 2998,
+          "val": 750
+        },
+        "target_date_first": "2006-01-27",
+        "target_date_last": "2026-07-01",
+        "threshold_log_rv": -8.470342825403883,
+        "x_shape": [
+          4997,
+          12
+        ]
+      },
+      "version": "v1-62cbd5d6c2d4"
+    },
+    "equity-nvda-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "a30fb23d35f8bd066027be3e159ce7fee82ba9def48fd072d964f541e5a4f277",
+      "manifest_path": "equity-nvda-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "NVDA"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.4151090342679128,
+          "train": 0.30003243593902046,
+          "val": 0.29831387808041504
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -7.0764219037858895,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-a30fb23d35f8"
+    },
+    "equity-qqq-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "97d647a4221f5bb6f8e6d49f158dfb6f3e60da32714f62829e0db362b9c3a4fb",
+      "manifest_path": "equity-qqq-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "QQQ"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.42133956386292837,
+          "train": 0.30003243593902046,
+          "val": 0.4176394293125811
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.809196162609817,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-97d647a4221f"
+    },
+    "equity-spy-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "77ed56299f86248a6ae960a4cc1f2c91560e5f75909172ec0484d47b5c54eb4c",
+      "manifest_path": "equity-spy-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "SPY"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.3045171339563863,
+          "train": 0.30003243593902046,
+          "val": 0.3203631647211414
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -9.121473950208614,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-77ed56299f86"
+    },
+    "equity-xlb-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "d8cc455e4ed677ddf1aa0a1e8b1242976c6d23e9c19d2eaa9af7c2b3bbe152cf",
+      "manifest_path": "equity-xlb-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLB"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.1658878504672897,
+          "train": 0.30003243593902046,
+          "val": 0.251621271076524
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.449893893227053,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-d8cc455e4ed6"
+    },
+    "equity-xle-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "4f0f66e0dcc1a000577568d25292caa147d3fc721b67dae3a1b824c41d592826",
+      "manifest_path": "equity-xle-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLE"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.3177570093457944,
+          "train": 0.30003243593902046,
+          "val": 0.4254215304798962
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.192673052960503,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-4f0f66e0dcc1"
+    },
+    "equity-xlf-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "3d9ab53bb8ce9da711b063d9bf3afa0fb65e07331a4e7bffd13cd47cb7070bf9",
+      "manifest_path": "equity-xlf-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLF"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.1721183800623053,
+          "train": 0.30003243593902046,
+          "val": 0.26588845654993515
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.47318237130336,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-3d9ab53bb8ce"
+    },
+    "equity-xli-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "474d223591c6d920a33a9226856042f42b8caa4dc3ada715fa71b15eefe0e353",
+      "manifest_path": "equity-xli-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLI"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.23598130841121495,
+          "train": 0.30003243593902046,
+          "val": 0.3476005188067445
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.798464802236243,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-474d223591c6"
+    },
+    "equity-xlk-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "307b4f8a8b9191dcf2447d33ed0414e07a513f32cf0b77a61630703148c1483d",
+      "manifest_path": "equity-xlk-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLK"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.5903426791277259,
+          "train": 0.30003243593902046,
+          "val": 0.4889753566796368
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.922254639127845,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-307b4f8a8b91"
+    },
+    "equity-xlp-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "2681f1a7e931933ed96ea44ea3da40e755b4ad21eaff13521dffec73cac291b8",
+      "manifest_path": "equity-xlp-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLP"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.3278816199376947,
+          "train": 0.30003243593902046,
+          "val": 0.364461738002594
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -9.633486011653607,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-2681f1a7e931"
+    },
+    "equity-xlu-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "cb8dcc52afef2226878050dd8417c3ab665968847f57799857f84dae5699ae37",
+      "manifest_path": "equity-xlu-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLU"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.39485981308411217,
+          "train": 0.30003243593902046,
+          "val": 0.35797665369649806
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -9.181295007721506,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-cb8dcc52afef"
+    },
+    "equity-xlv-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "0b620947d4de4a161039a5a87349fc87d5d49f38b772467c87a7dd0cb59e7d5d",
+      "manifest_path": "equity-xlv-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLV"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.2842679127725857,
+          "train": 0.30003243593902046,
+          "val": 0.3320363164721141
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -9.243331931138517,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-0b620947d4de"
+    },
+    "equity-xly-yahoo-2006-01-01-2026-07-01-l12-h5": {
+      "content_hash_sha256": "941188066c879afea96b33041f4394a378a939f0d79333c7a8d6e0d194202de6",
+      "manifest_path": "equity-xly-yahoo-2006-01-01-2026-07-01-l12-h5/manifest.json",
+      "source": {
+        "date_first": "2006-01-03",
+        "date_last": "2026-06-30",
+        "end": "2026-07-01",
+        "n_raw_rows": 5154,
+        "name": "yahoo",
+        "return_price_column": "adjusted_close",
+        "start": "2006-01-01",
+        "symbol": "XLY"
+      },
+      "supervised": {
+        "class_balance": {
+          "test": 0.5085669781931464,
+          "train": 0.30003243593902046,
+          "val": 0.3320363164721141
+        },
+        "n_windows": 5138,
+        "split_sizes": {
+          "test": 1284,
+          "train": 3083,
+          "val": 771
+        },
+        "target_date_first": "2006-01-26",
+        "target_date_last": "2026-06-30",
+        "threshold_log_rv": -8.83343500725658,
+        "x_shape": [
+          5138,
+          12
+        ]
+      },
+      "version": "v1-941188066c87"
+    }
+  },
+  "schema_version": "finance-dataset-schema-v2",
+  "updated_at_utc": "2026-07-22T23:13:54Z"
+}

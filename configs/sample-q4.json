@@ -1,0 +1,46 @@
+{
+  "dataset_dir": "DATASET",
+  "output_root": "runs",
+  "model": "MODEL_NAME",
+  "fold": 1,
+  "run_id": null,
+  "seed": 42,
+  "split": {
+    "n_folds": 3,
+    "train_fraction": null,
+    "validation_fraction": null,
+    "purge_gap": null
+  },
+  "runtime": {
+    "oof_splits": 6,
+    "bootstrap_samples": 2000,
+    "max_opt_iter": 250,
+    "verify_hashes": true
+  },
+  "quantum": {
+    "engine": "qiskit_density_matrix",
+    "shots": 0,
+    "cache_enabled": true,
+    "cache_dir": ".qrc_cache"
+  },
+  "model_params": {
+    "anchor_alphas": [0.01, 0.1, 1.0, 10.0, 100.0],
+    "dynamics_grid": [
+      {
+        "q": 4,
+        "layers": 2,
+        "input_scale": 0.35,
+        "phase_scale": 0.25,
+        "interaction_angle": 0.24,
+        "field_scale": 0.12,
+        "transfer_right": 0.1,
+        "transfer_left": 0.05,
+        "damping": 0.01
+      }
+    ],
+    "readout_grid": [
+      {"rank": 4, "l2": 0.1, "cap": 1.0}
+    ],
+    "control": "full"
+  }
+}

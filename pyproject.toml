@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qrc-sus"
+version = "0.1.0"
+description = "CLI for classical and Qiskit QRC volatility benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.11",
+  "tqdm>=4.69"
+]
+
+[project.optional-dependencies]
+quantum = [
+    "qiskit==2.4.1",
+    "qiskit-aer==0.17.2",
+    "qbraid==0.12.1",
+    "qbraid-cli==0.13"
+]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+qrc-run = "qrc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
