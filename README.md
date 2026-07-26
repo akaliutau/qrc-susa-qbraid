@@ -147,9 +147,10 @@ It prints stage boundaries, an overall progress bar with ETA, and a final succes
 
 ### 3. Visualise all results 
 
+
 Launch the analytical notebook [notebooks/qrc_results_publication_analysis_merged.ipynb](notebooks/qrc_results_publication_analysis_merged.ipynb) 
 and run all cells to generate charts, tables and other analytics 
----
+
 
 ## Data modeling strategy
 
