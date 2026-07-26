@@ -18,395 +18,233 @@
 
 [<img src="https://qbraid-static.s3.amazonaws.com/logos/Launch_on_qBraid_white.png" width="180" alt="Launch on qBraid">](https://account.qbraid.com/?gitHubUrl=https://github.com/akaliutau/qrc-susa-qbraid&api=v2)
 
-## Why this exists
+## Challenge submission
 
-Quantum reservoir computing trains only a small classical readout while keeping the recurrent quantum dynamics fixed. 
-That is attractive for noisy, limited financial data—but only if the quantum reservoir beats strong models solving the same problem.
+|                         |                                                                                                                        |
+|-------------------------|------------------------------------------------------------------------------------------------------------------------|
+| **Team / organization** | Monodromy                                                                                                              |
+| **Members**             | Aliaksei Kaliutau                                                                                                      |
+| **Project**             | **QRC SUSA: Susceptible Architectures for Regime-Conditional Volatility Forecasting**                                  |
+| **Challenge**           | qBraid, MITRE & JonesTrading - Global Industry Challenge 2026                                                          |
+| **Track**               | **Track A: Financial Volatility Prediction**                                                                           |
+| **Primary task**        | Forecast five-trading-day variance and identify transitions among calm, onset, recovery, and persistent-stress regimes |
 
-The key research question we want to answer is:
+## The contribution
 
-> **Can QRC improve multi-day volatility forecasts beyond AR-Ridge, HAR/HARQ, GARCH, LSTM, and especially an Echo State Network?**
+**We propose a novel class of architectures for QRC.**
 
-ESN is the key baseline because it has the same high-level structure as QRC: a fixed recurrent reservoir followed by a trained linear readout.
+A conventional reservoir is usually selected for memory or nonlinear expressivity. 
+SUSA instead learns from a **controlled response contrast**: the same input is propagated through two matched dynamical systems 
+that differ by their inner structure. 
+The difference in response or behaviour of signal propagating through those two reservoirs is a structural-susceptibility representation.
+
+The project implements this idea twice:
+
+- a **quantum-inspired version** with complex recurrent nodes, directional transport, open/ring counterfactuals, and a small classical QLIKE readout;
+- a **quantum realization** with interacting qubits, repeated RY/RZ input encoding, coherent RXX/RYY interactions, optional CPTP transfer and damping, and Pauli-observable readout.
+
+Both variants preserve the same forecasting contract: a reliable AR-Ridge anchor predicts the persistent component, 
+while SUSA learns only a bounded residual correction. A phase-conditioned mixture of experts can interpret the same susceptibility features differently 
+during calm, onset, recovery, and persistent-stress states.
+
+Name conventions for further brevity:
+
+* SC-RC	(Structural-Contrast Reservoir Computing)
+* SC-OSQRC (Structural-Contrast Open-System Quantum Reservoir Computing)
+* PHASE-RC-MoE	(Phase-Conditioned Reservoir Mixture of Experts)
+* PHASE-OSQRC-MoE (Phase-Conditioned Open-System Quantum Reservoir Mixture of Experts)
+
+> **Core hypothesis:** weak transition information that is difficult to read directly may become easier to detect after a matched structural perturbation exposes how the encoded path responds to a boundary change.
+
+The accompanying [write-up](docs/Monodromy__Phase3_Version1.pdf) contains the full motivation, literature, equations, and statistical analysis. 
+
+We published an extended supplementary paper [](), with more details, theory and analysis.
+
+This README focuses on technical architecture, execution, and reproducibility.
 
 ---
 
-## Highlights
+## Architecture at a glance
 
-- **Serious baseline ladder** — AR-Ridge, HAR, HARQ, GARCH(1,1), and ESN.
-- **Matched reservoir comparison** — classical ESN and QRC use the same forecasting task and fold protocol.
-- **Local Qiskit engine** — exact density-matrix/Kraus simulation with optional shot noise.
-- **qBraid connector** — cloud simulator and QPU execution with explicit hardware mappings.
-- **Leakage-safe evaluation** — disjoint chronological folds, purge gaps, validation-only selection, and train+validation refit.
-- **Volatility-first metrics** — QLIKE, log-error, stress classification, calibration, and underprediction tails.
-- **Reproducible runs** — versioned datasets, atomic artifacts, deterministic seeds, and a matrix launcher.
+
+
+### Rubric-level specification
+
+| Component                      | Implementation                                                                                                                                                                                                 |
+|--------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Reservoir structure**        | Two fixed, matched reservoirs: an open nearest-neighbor chain and a periodic ring with the closing edge added.                                                                                                 |
+| **Quantum unitary / dynamics** | Repeated local RY/RZ encoding, fixed random input and phase masks, local RZ fields, and RXX/RYY interactions on reservoir edges. The open-system variant adds directional CPTP transfer and amplitude damping. |
+| **Input encoding**             | One causal log-variance observation is encoded at every time step on every node/qubit; the benchmark uses a 12-observation sequence.                                                                           |
+| **Readout**                    | Open/ring observables, signed contrast, normalized contrast, low-rank projection, and a bounded classical correction optimized directly under QLIKE.                                                           |
+| **Measured observables**       | Local Z populations; adjacent XX, YY, XY, and YX correlations; directed-current proxies; boundary imbalance; spatial concentration; entropy-like and temporal summaries.                                       |
+| **Memory**                     | The reservoir state evolves across the full input window. Dissipation supplies fading memory in the open-system model; no trainable recurrent weights are required.                                            |
+| **Hybrid integration**         | `forecast = AR-Ridge anchor + bounded SUSA correction`. The MoE model combines four phase-specialized corrections with a classical gate.                                                                       |
+| **Trainable part**             | Only the low-capacity classical readout, low-rank projection, and optional phase gate/experts. Reservoir parameters are fixed for each candidate.                                                              |
+
+### Suitability for volatility forecasting
+
+Volatility is persistent, heavy-tailed, regime-dependent, and low signal-to-noise. 
+SUSA separates these difficulties rather than asking one nonlinear model to solve all of them:
+
+1. the AR-Ridge anchor handles persistence;
+2. open-versus-ring response differences expose path-dependent structural sensitivity;
+3. the phase gate separates calm, onset, recovery, and persistent stress;
+4. the bounded correction limits damage when residual signal is weak;
+5. the quantum realization provides a richer family of coherence and correlation responses while preserving the same statistical head and evaluation protocol.
 
 ---
 
-## How it works
+## Current results
 
-Each process evaluates exactly one model on one symbol and one outer fold. This keeps experiments parallel, resumable, and easy to audit.
+The current benchmark covers **16 U.S. equity and ETF series**, **3 disjoint chronological folds**, a **12-day input window**, and a **5-day variance horizon**. Lower QLIKE is better.
+
+Performance is heterogeneous across assets, and the cross-market average difference from GARCH is often statistically inconclusive. 
+However, on some equities models demonstrated stable improvements over all baselines: IWM and XLP
+Another strong practical result is complementarity: SUSA can add a bounded, non-redundant signal to a strong classical forecast.
+
+Pure quantum SUSA models demonstrated lower performance than quantum-inspired ones, still beating the AR baseline, but lagging behind GARCH. 
+
+| Result                           |                                                                  Held-out evidence | Interpretation                                                                  |
+|----------------------------------|-----------------------------------------------------------------------------------:|---------------------------------------------------------------------------------|
+| **IWM**                          |                               ΔQLIKE vs AR **−0.070**, 95% CI **[−0.107, −0.033]** | Significant improvement across the held-out folds.                              |
+| **XLP**                          |                               ΔQLIKE vs AR **−0.098**, 95% CI **[−0.146, −0.049]** | Significant improvement across the held-out folds.                              |
+| **Quantum-inspired SUSA + HARQ** | Mean gain over the better member **0.0116**; win share **75.0%**; DM **p < 0.001** | SUSA extracts information complementary to domain-specific volatility features. |
+| **Quantum SUSA-MoE + HARQ**      |                        Mean gain **0.0114**; win share **79.2%**; DM **p < 0.001** | The quantum feature branch also contributes complementary forecasts.            |
+
 
 ---
 
 ## Quick start
 
-### 1. Install
+### 1. Launch on qBraid
+
+Start a large instance at qBraid, ideally 8 CPU or more. Our benchmark code automatically splits the workload among cores.
+However, even on large machine it will take 20-30 min to reproduce the full 16-symbol benchmark.
+
+Click **Launch on qBraid** at the top of this page. In the cloned repository, open a terminal and run from the project folder:
 
 ```bash
-git clone https://github.com/akaliutau/qrc-sus.git
-cd qrc-sus
-
-conda create -n qrc-sus python=3.12 -y
-conda activate qrc-sus
-
 pip install -e .
 pip install -e '.[quantum]'
 ```
 
-The `lstm` baseline requires PyTorch. qBraid execution additionally requires the qBraid SDK and an authenticated account.
-
-### 2. Build the research datasets
-
-This example creates the current seven-symbol panel with a fixed end date:
-
-```bash
-python -m scripts.dataset-cli \
-  --source yahoo \
-  --symbols SPY,QQQ,IWM,AAPL,MSFT,JPM,NVDA \
-  --start 2006-01-01 \
-  --end 2026-07-01 \
-  --sequence-length 12 \
-  --horizon 5 \
-  --out-dir data \
-  --overwrite
-```
-
-Each generated dataset contains:
-
-```text
-<dataset-dir>/
-├── manifest.json
-├── raw_ohlcv.csv
-├── features_daily.csv
-├── supervised_windows.npz
-└── README.md
-```
-
-The manifest records the dataset specification and SHA-256 hashes used by the training pipeline.
-
-### 3. Configure one dataset
-
-Start from `configs/sample.json` and set `dataset_dir` to a generated symbol directory:
-
-```json
-{
-  "dataset_dir": "data/<dataset-id>",
-  "output_root": "runs",
-  "seed": 42,
-  "split": {"n_folds": 3},
-  "runtime": {
-    "oof_splits": 6,
-    "bootstrap_samples": 2000,
-    "max_opt_iter": 250,
-    "verify_hashes": true
-  },
-  "quantum": {
-    "engine": "qiskit_density_matrix",
-    "shots": 0,
-    "cache_enabled": true,
-    "cache_dir": ".qrc_cache",
-    "measurement_steps": "all"
-  },
-  "model_params": {}
-}
-```
-
-### 4. Run one experiment
-
-```bash
-qrc-run run \
-  --config configs/sample-4q.json \
-  --model esn \
-  --fold 1 \
-  --run-id nvda-esn-fold1 \
-  --verbose
-```
-
-Run the matched Qiskit model on the same fold:
-
-```bash
-qrc-run run \
-  --config configs/sample-4q.json \
-  --model sc_osqrc \
-  --fold 1 \
-  --run-id nvda-qrc-fold1 \
-  --verbose
-```
-
-List registered models:
+To validate that the installation is correct, run the command that lists supported models in our benchmark:
 
 ```bash
 qrc-run list-models
 ```
 
-### 5. Run the full matrix
+Python 3.12 is the reference environment.
+
+### 2. Reproduce the full 16-symbol benchmark
 
 ```bash
-python scripts/run_matrix.py \
-  --data-root data \
-  --base-config configs/sample-q4.json \
-  --output-root runs/baselines \
-  --symbols SPY,QQQ,IWM,XLB,XLE,XLF,XLI,XLK,XLP,XLU,XLV,XLY,AAPL,MSFT,JPM,NVDA \
-  --models ar_ridge,harq,garch,esn \
-  --folds 1,2,3 \
-  --workers 3 \
-  --set quantum.engine=qiskit_density_matrix \
-  --set quantum.cache_dir=.qrc_cache/qiskit
+scripts/run_all_experiments.sh
 ```
 
-```bash
-python scripts/run_matrix.py \
-  --data-root data \
-  --base-config configs/sample-q4.json \
-  --output-root runs/test-q4 \
-  --symbols SPY,QQQ,IWM,XLB,XLE,XLF,XLI,XLK,XLP,XLU,XLV,XLY,AAPL,MSFT,JPM,NVDA \
-  --models sc_rc,phase_rc_moe \
-  --folds 1,2,3 \
-  --workers 3 \
-  --set quantum.engine=qiskit_density_matrix \
-  --set quantum.cache_dir=.qrc_cache/qiskit
-```
+This command runs four classical baselines, two quantum-inspired SUSA models, two Qiskit SUSA models, and then collects all results. 
+It prints stage boundaries, an overall progress bar with ETA, and a final success or error message (if there are failures).
 
-```bash
-python scripts/run_matrix.py \
-  --data-root data \
-  --base-config configs/sample-q4.json \
-  --output-root runs/quantum-q4 \
-  --symbols SPY,QQQ,IWM,XLB,XLE,XLF,XLI,XLK,XLP,XLU,XLV,XLY,AAPL,MSFT,JPM,NVDA \
-  --models sc_osqrc,phase_osqrc_moe \
-  --folds 1,2,3 \
-  --workers 3 \
-  --set quantum.engine=qiskit_density_matrix \
-  --set quantum.cache_dir=.qrc_cache/qiskit
-```
+### 3. Visualise all results 
 
-Models run sequentially inside each symbol/fold group so compatible quantum features can be reused. Symbol/fold groups run concurrently.
+Launch the analytical notebook [notebooks/qrc_results_publication_analysis_merged.ipynb](notebooks/qrc_results_publication_analysis_merged.ipynb) 
+and run all cells to generate charts, tables and other analytics 
+---
 
-Useful launcher flags:
+## Data modeling strategy
 
-```text
---dry-run             print commands without running them
---remove-incomplete   replace failed or interrupted run directories
-```
+| Item                  | Benchmark choice                                                                                                                                                |
+|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Source**            | Public daily OHLCV from Yahoo; deterministic synthetic data is available for offline tests only.                                                                |
+| **Panel**             | SPY, QQQ, IWM, XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY, AAPL, MSFT, JPM, NVDA.                                                                              |
+| **Date range**        | 2006-01-01 through fixed cutoff 2026-07-01.                                                                                                                     |
+| **Input**             | Previous 12 causal log-variance observations.                                                                                                                   |
+| **Target**            | Mean variance over the next 5 observations.                                                                                                                     |
+| **Regime target**     | Calm, onset, recovery, or persistent stress, aligned to the forecast origin.                                                                                    |
+| **Features**          | Close-to-close returns, causal realized-variance proxies, HAR horizons, quarticity/stress proxies, drawdown, volatility-of-volatility, slope, and curvature.    |
+| **Selection**         | Candidate fit on training; hyperparameter selection on validation; final refit on training + validation; test opened once.                                      |
+| **Leakage controls**  | Trailing features only, origin-aligned predictors, training-only standardization/thresholds, purge gaps, disjoint outer folds, hash-verified inputs.            |
+| **Primary metric**    | QLIKE.                                                                                                                                                          |
+| **Secondary metrics** | RMSE/MAE in log variance, ROC-AUC, PR-AUC, F1, Brier score, calibration error, underprediction tails, moving-block bootstrap CI, and HAC/Diebold–Mariano tests. |
+
+### Chronological folds
+
+Dates are inclusive. Purge intervals separate training, validation, and test segments, and the outer folds do not overlap.
+
+| Fold | Training                | Validation              | Test                    |
+|-----:|-------------------------|-------------------------|-------------------------|
+|    1 | 2006-01-26 - 2010-02-16 | 2010-02-23 - 2011-02-24 | 2011-03-03 - 2012-11-08 |
+|    2 | 2012-11-15 - 2016-12-05 | 2016-12-12 - 2017-12-14 | 2017-12-21 - 2019-09-03 |
+|    3 | 2019-09-10 - 2023-09-28 | 2023-10-05 - 2024-10-09 | 2024-10-16 - 2026-06-30 |
 
 ---
 
 ## Models
 
-| CLI name                       | Family                     | Purpose                                               |
-|--------------------------------|----------------------------|-------------------------------------------------------|
-| `ar_ridge`                     | Linear                     | Common anchor and inference reference                 |
-| `har`                          | Econometric                | Daily/weekly/monthly volatility baseline              |
-| `harq`                         | Econometric                | HAR plus quarticity and stress features               |
-| `garch`                        | Econometric                | Gaussian-QMLE GARCH(1,1)                              |
-| `esn`                          | Reservoir                  | Main classical analog of QRC                          |
-| `classical_path_qlike_control` | Control                    | Classical path summaries with direct-QLIKE correction |
-| `sc_rc`                       | Quantum-Inspired reservoir | Open-versus-periodic chain features                   |
-| `phase_rc_moe`                | Quantum-Inspired reservoir | Phase-conditioned mixture of experts                  |
-| `sc_osqrc`              | Quantum reservoir          | Qiskit open/ring contrast model                       |
-| `phase_osqrc_moe`       | Quantum reservoir          | Phase-conditioned Qiskit experts                      |
-| `sparse_qrc_portfolio`         | Ensemble                   | Sparse blend of classical QRC candidates              |
-| `sparse_qiskit_qrc_portfolio`  | Ensemble                   | Sparse blend of Qiskit QRC candidates                 |
+| CLI name                      | Role                          | What it tests                                                   |
+|-------------------------------|-------------------------------|-----------------------------------------------------------------|
+| `ar_ridge`                    | Common anchor                 | Linear persistence and the reference residual forecast.         |
+| `har`                         | Econometric baseline          | Daily, weekly, and monthly volatility persistence.              |
+| `harq`                        | Econometric baseline          | HAR plus quarticity and stress-related predictors.              |
+| `garch`                       | Econometric baseline          | Gaussian-QMLE GARCH(1,1) conditional-variance recursion.        |
+| `esn`                         | Matched reservoir baseline    | Fixed classical recurrent dynamics plus ridge readout.          |
+| `sc_rc`                       | **Quantum-inspired SUSA**     | Open-versus-periodic complex-reservoir susceptibility.          |
+| `phase_rc_moe`                | **Quantum-inspired SUSA-MoE** | Structural susceptibility with four phase-specialized experts.  |
+| `sc_osqrc`                    | **Quantum SUSA**              | Qiskit density-matrix or qBraid open/ring reservoir.            |
+| `phase_osqrc_moe`             | **Quantum SUSA-MoE**          | Quantum susceptibility features with phase-conditioned experts. |
 
-Default search grids are intentionally compact. 
-For a fair benchmark, keep tuning budgets comparable across model families and select every hyperparameter on validation data only.
+ESN is the architecture-matched baseline. 
+HARQ and GARCH are the most important domain baselines. 
+Hyperparameters are selected on validation data only, and compact grids are used to keep tuning budgets light.
 
 ---
 
 ## Evaluation
 
-Every outer fold is a separate chronological block:
+Every model is evaluated on the same symbol, target, fold, anchor, and test observations:
 
 ```text
-train | purge gap | validation | purge gap | test
+train | purge-gap | validation | purge-gap | test
 ```
 
-The protocol is fixed:
+The test protocol is the same for each model:
 
-1. Fit candidate configurations on training data.
-2. Select one configuration on validation data.
-3. Refit it on train + validation.
-4. Open the test block once.
-5. Compare test loss with the fold's AR-Ridge anchor.
+1. fit each candidate on training data;
+2. select one candidate using validation QLIKE plus stability penalties;
+3. refit the selected candidate on training + validation;
+4. evaluate once on the held-out test block;
+5. compare pointwise QLIKE with the fold's AR-Ridge anchor;
+6. write predictions, uncertainty statistics, runtime, resources, and resolved configuration.
 
-The primary metric is **QLIKE**; lower is better:
+How to interpret results:
 
 ```text
-delta_qlike_vs_ar_ridge < 0  →  improvement over AR-Ridge
+delta_qlike_vs_ar_ridge < 0  =>  lower loss than the anchor
 ```
 
-The result also records:
-
-- RMSE and MAE in log variance;
-- ROC-AUC, PR-AUC, F1, Brier score, and calibration error;
-- 95th/99th percentile true-to-predicted variance ratios;
-- severe-underprediction shares;
-- moving-block bootstrap confidence interval;
-- HAC/Diebold–Mariano statistic and p-value.
-
-For cross-asset claims, aggregate folds within each symbol and treat symbols—not symbol/fold pairs—as the top-level inference units.
-
----
-
-## Results and collection
-
-A successful run writes:
-
-```text
-runs/<run-id>/
-├── result.json
-├── predictions.csv
-└── run.log
-```
-
-- `result.json` contains dataset identity, fold boundaries, selected configuration, metrics, inference, runtime, resources, and the resolved config.
-- `predictions.csv` contains test dates, targets, predictions, stress probabilities, and phase labels.
-- `run.log` contains the execution trace.
-
-Quantum feature caches are stored under `quantum.cache_dir`; they are not result artifacts.
-
-Collect all runs into one CSV:
-
-```bash
-qrc-run collect \
-  --runs-dir runs/ \
-  --out analysis/all_runs.csv
-```
-
----
-
-## qBraid simulator & QPU
-
-The `qbraid_runtime` engine submits Qiskit circuits through qBraid and reconstructs the same feature-bundle interface used by the local engine.
-
-Start with connectivity checks:
-
-```bash
-qrc-run qbraid-devices --status ONLINE --limit 10
-
-qrc-run qbraid-healthcheck \
-  --device qbraid:qbraid:sim:qir-sv \
-  --shots 100
-
-qrc-run qbraid-reservoir-healthcheck \
-  --device qbraid:qbraid:sim:qir-sv \
-  --shots 100 \
-  --sequence=-0.4,0.1,0.7 \
-  --qubits 3 \
-  --control unitary \
-  --channel-mapping unitary_only \
-  --measurement-steps last
-```
-
-Recommended first QPU settings:
-
-```text
-engine             qbraid_runtime
-fit_execution      local_density
-measurement_steps  last
-channel_mapping    unitary_only
-model control      unitary
-```
-
-Important distinctions:
-
-- `measurement_steps="all"` matches the local temporal summary.
-- `measurement_steps="last"` is a cheaper last-state proxy and must be reported as such.
-- `unitary_only` rejects nonzero transfer or damping.
-- `reset_dilation` supports non-unitary channels only when reset is explicitly enabled and supported by the target.
-- A full fold can require thousands of circuits. Begin with one model, one fold, and one dynamics candidate.
-
-The connector fails on an unsupported mapping rather than silently changing the model.
-
----
-
-## Extend the project
-
-Register a model under `src/qrc/models/`:
-
-```python
-from qrc.models.base import ExperimentModel, ModelOutput
-from qrc.models.registry import register_model
-
-
-@register_model("my_model")
-class MyModel(ExperimentModel):
-    def run(self, context, params) -> ModelOutput:
-        ...
-```
-
-Import the module in `src/qrc/models/__init__.py`. The CLI, folds, metrics, result writer, collector, and job layout remain unchanged.
-
-The quantum layer follows the same principle: implement `QuantumFeatureEngine.generate()` and register the engine in `src/qrc/quantum/factory.py`.
-
----
-
-## Testing
-
-```bash
-pytest -q
-qrc-run list-models
-```
-
-After configuring qBraid credentials:
-
-```bash
-python scripts/test_qbraid_healthcheck.py \
-  --device qbraid:qbraid:sim:qir-sv \
-  --shots 100
-```
-
----
+For cross-market conclusions, symbols are the top-level inference units. 
+Dependence is handled with moving-block bootstrap intervals and HAC/Diebold–Mariano tests.
 
 ## Repository map
 
 ```text
 .
 ├── src/qrc/
-│   ├── cli.py                    # commands
-│   ├── data.py                   # schema and causal features
+│   ├── cli.py                    # command-line interface
+│   ├── config.py                 # typed run configuration
+│   ├── data.py                   # schema validation and causal features
 │   ├── splits.py                 # purged chronological folds
-│   ├── metrics.py                # QLIKE and inference
+│   ├── metrics.py                # QLIKE, calibration, bootstrap, HAC/DM
+│   ├── readouts.py               # ridge, low-rank QLIKE, and phase gate
 │   ├── runner.py                 # one atomic experiment
-│   ├── models/                   # baselines, QRC models, portfolios
-│   └── quantum/                  # Qiskit and qBraid engines
+│   ├── models/                   # baselines and SUSA implementations
+│   └── quantum/                  # local Qiskit and qBraid engines
 ├── scripts/
-│   ├── dataset-cli.py            # versioned dataset builder
-│   ├── run_matrix.py             # experiment matrix launcher
+│   ├── dataset-cli.py            # versioned public-data builder (this repo contains already downloaded data)
+│   ├── run_matrix.py             # resumable parallel experiment launcher
+│   ├── run_all_experiments.sh    # reproduce paper results
 │   └── test_qbraid_healthcheck.py
-├── configs/                      # run configurations
-├── tests/                        # unit and integration tests
-└── runs/                         # generated artifacts
+├── configs/                      # benchmark and platform configurations
+└── runs/                         # generated artifacts (ephemeral folder, generated by scripts)
 ```
 
----
-
-## Troubleshooting
-
-| Problem                        | Fix                                                                              |
-|--------------------------------|----------------------------------------------------------------------------------|
-| Unknown model                  | Run `qrc-run list-models`.                                                       |
-| Dataset hash mismatch          | Rebuild the dataset or inspect why a pinned file changed.                        |
-| LSTM cannot import PyTorch     | Install a suitable PyTorch build.                                                |
-| qBraid import or auth failure  | Install the SDK and configure `~/.qbraid/qbraidrc` or `QBRAID_API_KEY`.          |
-| `unitary_only` rejects the run | Use `model_params.control="unitary"` or a declared reset-dilation mapping.       |
-| Quantum run is too expensive   | Use one candidate, one fold, local fit features, and `measurement_steps="last"`. |
-
----
-
-<p align="center">
-  <b>QRCSus</b>
-  <br />
-  Can quantum reservoir predict the future?
-</p>

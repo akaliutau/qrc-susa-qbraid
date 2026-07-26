@@ -223,7 +223,7 @@ runs/
 .qrc_cache/
 analysis/
 #data/
-docs/
+#docs/
 qbraid_diagnostics.json
 qbraid_troubleshoot.json
 aggregated_dump.txt
