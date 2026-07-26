@@ -203,7 +203,7 @@ def chain_summary(x: np.ndarray, state: ChainState, periodic: bool) -> np.ndarra
 
 
 @dataclass
-class CFLSEState:
+class ReservoirState:
     chains: list[ChainState]
 
 
@@ -214,8 +214,8 @@ def fit_sc_rc_state(
     asymmetry: float,
     n_seeds: int,
     seed: int,
-) -> CFLSEState:
-    return CFLSEState(
+) -> ReservoirState:
+    return ReservoirState(
         [
             fit_chain_state(
                 x_fit,
@@ -229,7 +229,7 @@ def fit_sc_rc_state(
     )
 
 
-def sc_rc_features(x: np.ndarray, state: CFLSEState) -> np.ndarray:
+def sc_rc_features(x: np.ndarray, state: ReservoirState) -> np.ndarray:
     deltas: list[np.ndarray] = []
     relatives: list[np.ndarray] = []
     for chain in state.chains:

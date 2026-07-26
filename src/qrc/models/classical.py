@@ -72,7 +72,7 @@ def _fit_cf_readout(
 
 
 @register_model("sc_rc")
-class CFLSEModel(ExperimentModel):
+class SCRCModel(ExperimentModel):
     def run(self, context: ModelContext, params: dict[str, Any]) -> ModelOutput:
         dataset, fold = context.dataset, context.fold
         anchor = build_anchor(context, alphas=params.get("anchor_alphas", DEFAULT_ALPHAS))
