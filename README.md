@@ -58,7 +58,7 @@ Name conventions for further brevity:
 
 The accompanying [write-up](docs/Monodromy__Phase3_Version1.pdf) contains the full motivation, literature, equations, and statistical analysis. 
 
-We published an extended supplementary paper [](), with more details, theory and analysis.
+We published an extended supplementary paper [https://arxiv.org/abs/2607.22491](https://arxiv.org/abs/2607.22491), with more details, theory and analysis.
 
 This README focuses on technical architecture, execution, and reproducibility.
 
